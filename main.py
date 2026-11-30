@@ -1,4 +1,4 @@
-from pathlib*
+from pathlib import*
 from os import*
 from json import*
 def f(timestamps,values):
