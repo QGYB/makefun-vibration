@@ -1,31 +1,21 @@
-from pathlib import Path as P
-from os import getenv
-from json import load,dumps
-
-def q(v,k):return sorted(v)[len(v)//k]
-
-def detect(timestamps,values):
- f=.25*q(values,-3)
- t,v=zip(*[(t,v) for t,v in zip(timestamps,values) if v>=f])
+from pathlib*
+from os import*
+from json import*
+def f(timestamps,values):
+ b=sorted(values)[-len(values)//3]/4
+ t,v=zip(*(p for p in zip(timestamps,values) if p[1]>b))
  n=len(v)
  s='insufficient_data',None
  if n<15 or t[-1]-t[0]<14:return s
- b=1.2*q(v[:n//3],2)
- w=[q(v[i:i+7],3) for i in range(n)]
- e=w[-7]
- p=max(w[:-6])
+ w=[min(v[i:i+3]) for i in range(n-1)]
+ a=sorted(v[:n//3])
+ b=a[n//6]*(1.14 if a[-1]>1.04*a[0] else 1.008)
  for i in range(6,n-1):
-  if w[i]<=b:continue
-  u=(t[i-1]+t[i])/2
-  if i>=n-5 and t[-1]-u<7 and w[i]>max(w[:-11]):return s
-  if i<n-6 and t[i-1]-t[0]>=10 and t[-1]-t[i]>=14:
-   return ('spike_recovery' if e<.65*p else 'sustained_rise' if e>1.1*w[-max(13,n//5)] else 'step_stable'),u
+  if w[i]>b:
+   u=(t[i]+t[i-1])/2
+   if i>n-6 and t[-1]-u<7:return s
+   if i<n-6 and t[i-1]-t[0]>=10<=t[-1]-t[i]-4:
+    return 'spike_recovery' if w[-1]<.63*max(w) else 'sustained_rise' if w[-1]>1.04*w[-n//5] else 'step_stable',u
  return 'no_change',None
-
-def path(k):return P(getenv('MAKEFUN_'+k.upper()+'_DIR','/'+k))
-
-d=path('output')
-d.mkdir(exist_ok=True,parents=True)
-for p in path('input').glob('*.in'):
- l,t=detect(**load(p.open()))
- (d/(p.stem+'.out')).write_text(dumps(dict(label=l,onset_time=t))+'\n')
+for p in Path(getenv('MAKEFUN_INPUT_DIR','/input')).glob('*.in'):
+ (Path(getenv('MAKEFUN_OUTPUT_DIR','/output'))/(p.stem+'.out')).write_text(dumps(dict(zip(('label','onset_time'),f(**load(p.open())))))+'\n')
